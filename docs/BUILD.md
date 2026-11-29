@@ -4,95 +4,78 @@ About 4–6 hours for a first build. Each step ends with a **Check** box. Don't 
 
 Before you start, get everything on the [parts and tools list](PARTS.md).
 
-**How to read hole positions:** the board is landscape, with columns **1–30** left to right and rows **A–X** top to bottom (parts side up). "H4" means row H, column 4. Mark a few column numbers and row letters along the board edges with a fine marker. It saves a lot of counting.
+**How to read hole positions:** the board is the 7 × 9 cm single-sided perfboard, long side horizontal. Columns use the numbers **printed on the board (1–30)**. Rows are **A–X**, with row **A** along the edge *away* from the printed numbers. "B29" means row B, column 29. From the **parts side**, column 1 is on the **right**; from the copper side it is on the left, matching the print.
+
+The board drawing with both sides and the numbered wire checklist is **[`wiring/one-board-layout.png`](../wiring/one-board-layout.png)**. Print it and tick the wires off as you go. (The older layout is kept in `legacy/wiring/` for reference only.)
 
 ---
 
 ## Step 0: prepare the modules
 
 1. **Buck converter (DFR1015):** check that the **5V** output pad is the one bridged with solder. It is from the factory, so don't change it.
-2. Break off **4 male header pins** and solder them into the buck's **IN+, IN−, OUT+, OUT−** holes, with the long ends pointing **down**.
+2. Solder a **short insulated lead (about 4 cm)** to each of the buck's **IN+, IN−, OUT+, OUT−** pads. If it has only one GND pad, use two leads from it (one for IN−, one for OUT−).
 3. **MOSFET (HW-517):** break off **2 male pins** and solder them into its **PWM** and **GND** holes, long ends pointing **down**.
 
-> **Check:** the buck and MOSFET each stand on their pins like a little table.
+> **Check:** each buck lead is shiny and doesn't touch its neighbour.
 
 ---
 
-## Step 1: sockets and screw terminals
+## Step 1: sockets and screw terminals (parts side)
 
-![Step 1](images/step1-sockets.png)
+1. **12V IN terminal** (2-pin): pins in **B29** (+) and **D29** (−), screws facing the left edge.
+2. **Radar terminal** (two 2-pin terminals clipped together): pins in **V13, V11, V9, V7** = **5V, GND, TX, RX**, screws facing the bottom edge.
+3. **ESP32 sockets** (two 15-pin female strips): plug them onto the ESP32, then sit it on the board so the strips land in **columns 21 and 11, rows D to R**, with the **USB end down** (row X side). Solder all 30 pins with the ESP32 in place, then lift it out.
+4. **MOSFET socket** (2-pin female): **M6** (PWM) and **M5** (GND).
 
-1. Cut two **15-pin** strips from a 1 × 20 female header. Cut through the 16th pin, which is lost, then file the cut end smooth.
-2. Plug both strips onto the ESP32's pins. Sit the ESP32 on the board so the strips land in **columns 10 and 20, rows C to Q**, with the USB end at the top (row A side).
-3. Turn it over and solder **one pin at each end** of both strips. Check it sits flat, then solder the rest. Unplug the ESP32.
-4. Do the same for the buck (two 2-pin strips at **H3–H4** and **P3–P4**) and the MOSFET (one 2-pin strip at **N24–N25**).
-5. Solder the **12V IN** screw terminal at **B2 (+)** and **D2 (−)**, with the openings facing the left edge.
-6. Clip two 2-pin terminals together and solder them along the bottom at **W12, W14, W16, W18**, labelled **5V, GND, RX, TX**.
-
-> **Check:** each module plugs in and out of its sockets without forcing.
+> **Check:** the ESP32 VIN pin sits at **R21** and D23 sits at **D11**. Read its printed pin labels to confirm.
 
 ---
 
-## Step 2: bare-wire buses (underneath)
+## Step 2: the 14 wires (copper side)
 
-![Step 2](images/step2-buses.png)
+Turn the board over. Lay each wire on the copper side and solder it to the pad at each end. Where two wires meet, solder both to the same pad. No wire crosses another. Use insulated wire, and the thickest you have for wires 1, 4 and 5 (they carry the valve current).
 
-The board is shown **flipped over**, so column 1 is on the right.
+| ☐ | # | colour | route | what |
+|---|---|---|---|---|
+| ☐ | 1 | red | B29 → B1 | 12V bus |
+| ☐ | 2 | red | B27 → J27 | 12V to buck IN+ |
+| ☐ | 3 | black | D29 → D30 → X30 | GND from 12V − down the edge |
+| ☐ | 4 | black | X30 → X1 | GND bus |
+| ☐ | 5 | black | X1 → F1 | GND up to the MOSFET VIN− lead |
+| ☐ | 6 | black | J28 → J30 | buck IN− to GND |
+| ☐ | 7 | black | Q21 → Q28 → X28 | ESP32 GND and buck OUT− to GND |
+| ☐ | 8 | red | R27 → R21 | 5V to ESP32 VIN |
+| ☐ | 9 | red | R27 → T27 → T13 → V13 | 5V to radar |
+| ☐ | 10 | black | V11 → X11 | radar GND |
+| ☐ | 11 | green | M11 → M9 → V9 | ESP32 RX2 ← radar TX |
+| ☐ | 12 | blue | L11 → L7 → V7 | ESP32 TX2 → radar RX |
+| ☐ | 13 | purple | D11 → D6 → M6 | D23 → MOSFET PWM |
+| ☐ | 14 | black | M5 → X5 | MOSFET GND |
 
-1. **5V bus:** run bare tinned wire along **row S from column 4 to column 21**. Solder it at every hole it crosses.
-2. **GND bus:** run bare wire from **D2** across to **column 1**, down column 1 to **row U**, then along **row U to column 30**. Solder it as you go.
-3. Also solder the GND bus to the 12V IN **−** pin (D2).
-
-> **Check:** multimeter on continuity (beep). Probe the 5V bus and the GND bus: **no beep**. Then probe 12V IN + and the GND bus: **no beep**.
-
----
-
-## Step 3: power wires (red and black)
-
-![Step 3](images/step3-power-wires.png)
-
-Solder each wire and tick it off. Where a wire meets a socket pin, push the wire through the **hole next to the pin** and join the two with solder underneath.
-
-| ✓ | # | Colour | From | To | What it does |
-|---|---|---|---|---|---|
-| ☐ | 1 | red | 12V IN + (B2) | B4, then down to buck IN+ (H4) | 12V to the buck |
-| ☐ | 2 | red | B4 | along row A to the right edge, then to the MOSFET **VIN+** screw | 12V to the MOSFET (fit at step 6) |
-| ☐ | 3 | black | buck IN− (H3) | GND bus (H1) | |
-| ☐ | 4 | black | buck OUT− (P3) | GND bus (P1) | |
-| ☐ | 5 | red | buck OUT+ (P4) | 5V bus (S4) | 5V out of the buck |
-| ☐ | 6 | red | ESP32 **VIN** (C20) | C21, down to the 5V bus (S21) | powers the ESP32 |
-| ☐ | 7 | black | ESP32 **GND** (D10) | D9, down to the GND bus (U9) | |
-| ☐ | 10 | red | radar **5V** (W12) | 5V bus (S12) | powers the radar |
-| ☐ | 11 | black | radar **GND** (W14) | GND bus (U14) | |
-| ☐ | 13 | black | MOSFET socket **GND** (N25) | GND bus (U25) | |
-| ☐ | 14 | black | GND bus (U30) | up the right edge to the MOSFET **VIN−** screw | valve current return (fit at step 6) |
-
-> **Check (nothing plugged in):** 5V bus to GND bus: **no beep**. 12V IN + to GND bus: **no beep**.
+> **Check:** multimeter on beep. **B29 to D29 must not beep** (12V to GND). **V13 to V11 must not beep** (5V to GND). X1 to X30 beeps (GND bus joined).
 
 ---
 
-## Step 4: signal wires
+## Step 3: buck and MOSFET leads
 
-![Step 4](images/step4-signal-wires.png)
+1. Stick the buck flat on the board with double-sided tape, over columns 23–30, rows K–Q (left of the ESP32 from the parts side).
+2. Push its leads through and solder: **IN+ → J27**, **IN− → J28**, **OUT+ → R27**, **OUT− → R28**.
+3. Solder a red lead (about 8 cm) into **B1** and a black lead into **F1**. These go to the MOSFET **VIN+** and **VIN−** screws in step 8.
 
-| ✓ | # | Colour | From | To | What it does |
-|---|---|---|---|---|---|
-| ☐ | 8 | green | ESP32 **RX2 / GPIO16** (H10) | along row H to H18, down to radar **TX** (W18) | radar → ESP32 |
-| ☐ | 9 | blue | ESP32 **TX2 / GPIO17** (I10) | along row I to I16, down to radar **RX** (W16) | ESP32 → radar |
-| ☐ | 12 | purple | ESP32 **D23 / GPIO23** (Q10) | Q11, R11, along row R to R24, up to MOSFET **PWM** (N24) | switches the valve |
-
-> **Check:** each wire beeps end to end, and none of them beeps to the 5V or GND bus.
-
-The full board, both sides, is in [`wiring/one-board-layout.png`](../wiring/one-board-layout.png).
+> **Check:** OUT+ (R27) to OUT− (R28) must not beep.
 
 ---
+
+## Step 4: double-check the copper side
+
+Hold the board up to a light and look along every wire. No solder blobs between neighbouring pads, especially along the 12V bus (row B) and the GND bus (row X).
 
 ## Step 5: first power-up (board only)
 
 1. Don't cut the plugpack lead yet. Plug its barrel plug into the barrel-to-screw adapter.
 2. With **nothing plugged into any socket**, connect the adapter to 12V IN, + to +.
 3. Switch on and measure **12V IN + to −: about 12V**. If it reads −12V, swap the wires.
-4. Switch off and plug in **only the buck**. Switch on and measure **5V bus to GND bus: 4.9–5.1V**. The buck's LED is on.
+4. Measure the radar terminal **5V (V13) to GND (V11): 4.9–5.1V**, and the ESP32 socket **VIN (R21) to GND (Q21)**: the same.
 5. Switch off and plug in the **ESP32** and the **MOSFET**. Switch on.
 
 > **Check:** the ESP32's red power LED is on and nothing gets warm. If anything gets hot, switch off straight away.
@@ -131,7 +114,7 @@ The **valve body stays outside** the box, clamped upright to the box's right sid
 
 1. Inside the box, solder the **1N4001 across the coil's two tabs**, with the **stripe on A**.
 2. MOSFET **OUT+** → tab **A**, MOSFET **OUT−** → tab **B**. Heatshrink both.
-3. **MOSFET:** with the MOSFET **unplugged and in your hand**, screw in all four wires: wire 2 (12V) to **VIN+**, wire 14 (GND) to **VIN−**, and the two valve wires to **OUT+** and **OUT−**. Tightening off the board means no force goes through its two pins.
+3. **MOSFET:** with the MOSFET **unplugged and in your hand**, screw in all four wires: the red lead from **B1** to **VIN+**, the black lead from **F1** to **VIN−**, and the two valve wires to **OUT+** and **OUT−**. Tightening off the board means no force goes through its two pins.
 4. Stick a strip of **outdoor double-sided mounting tape** across the whole underside of the MOSFET, plug it into its socket and press it down firmly. The tape carries the module, the pins only carry the signal. To remove it later, unplug the pins and lever it off gently with a flat screwdriver.
 5. **Radar:** in the radar box, connect the radar's 5V, GND, TX and RX to the 4-core cable and write down which colour is which. Feed the cable through both glands, then connect it to the board's radar terminal. The terminal is labelled with the **radar's** pin names, so match them name to name: radar TX → **TX**, radar RX → **RX**. (The board crosses them over to the ESP32 for you.)
 6. Mount the radar with its lens **flat against the inside of the lid**. There's no hole for the lens, because the radar reads through the plastic.
