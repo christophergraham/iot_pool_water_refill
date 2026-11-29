@@ -27,7 +27,7 @@ The full parts and tools list, with shop codes, is in **[docs/PARTS.md](docs/PAR
 
 ## Wiring
 
-See [`wiring/one-board-layout.png`](wiring/one-board-layout.png) for the parts side, the copper side and a numbered wire checklist (layout v2, for the 7 × 9 cm single-sided perfboard). In summary:
+See [`wiring/one-board-layout.png`](wiring/one-board-layout.png) for the parts side, the copper side and a numbered wire checklist (for the 7 × 9 cm single-sided perfboard). In summary:
 
 | From | To |
 |---|---|
