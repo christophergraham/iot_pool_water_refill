@@ -26,12 +26,12 @@ If you already have a garden hose, take about $30 off.
 | 1 | DFRobot 80 GHz radar level sensor | Core **SEN0676** | UART Modbus, 5V | **$114.51** |
 | 1 | 12V solenoid valve, 3/4" BSP, normally closed | Core **ROB-10456** | 330 mA coil | **$22.55** |
 | 1 | Dual MOSFET switch module (HW-517) | Core **CE09733** | Switches the valve | **$1.35** |
-| 1 | DC-DC buck converter, 5V output | Core **DFR1015** | Uses the factory 5V pad | **$9.95** |
+| 1 | DC-DC buck converter, 5V 5A, 7–30V in | **WeAct Studio** 5V 5A module | Default 5V: leave the 3.3V/9V/12V pads open | **~$9.95** |
 | 1 | 1N4001 diode (spare in the pack is handy) | Core | Across the valve coil | ~$1.00 |
 | 1 | 12V 2A plugpack | Core **AM8936** | The only power supply | **$26.35** |
 | 1 | DC barrel to screw terminal adapter | Core **CE08698** | Inside the box | ~$3.00 |
 | 1 | Perfboard, about 7 × 9 cm | Core / Jaycar | | ~$5.00 |
-| 3 | Female header strip, 1 × 20 | Core **CE07759** | Sockets for the ESP32, buck and MOSFET | ~$4.50 |
+| 3 | Female header strip, 1 × 20 | Core **CE07759** | Sockets for the ESP32 and MOSFET | ~$4.50 |
 | 1 | Male header strip, 1 × 40 | Core **CE07828** | Pins for the buck and MOSFET | ~$1.00 |
 | 3 | 2-pin 5 mm screw terminal (interlocking) | Core **CE08311** | 1 for 12V in, 2 clipped together for the radar | ~$3.00 |
 | 1 | Hook-up wire kit (red, black, green, blue, purple/any) | Core **CE09603** | Silicone wire is easiest | ~$20.00 |
