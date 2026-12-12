@@ -23,18 +23,18 @@ It is added to Home Assistant through the ESPHome integration, so the level, the
 
 ## Parts (about $410 AUD)
 
-The full parts and tools list, with shop codes, is in **[docs/PARTS.md](docs/PARTS.md)**. The main items are an ESP32, a DFRobot SEN0676 radar, a 12V 3/4" solenoid valve, an HW-517 MOSFET module, a DFR1015 buck converter, a 12V 2A plugpack, and two Jaycar boxes (HB6128 and HB6127).
+The full parts and tools list, with shop codes, is in **[docs/PARTS.md](docs/PARTS.md)**. The main items are an ESP32, a DFRobot SEN0676 radar, a 12V 3/4" solenoid valve, an HW-517 MOSFET module, a WeAct 5V 5A buck converter, a 12V 2A plugpack, and two Jaycar boxes (HB6128 and HB6127).
 
 ## Wiring
 
-See [`wiring/one-board-layout.png`](wiring/one-board-layout.png) for the top view and the solder side. In summary:
+See [`wiring/one-board-layout.png`](wiring/one-board-layout.png) for the parts side, the copper side and a numbered wire checklist (for the 7 × 9 cm single-sided perfboard). In summary:
 
 | From | To |
 |---|---|
 | 12V + | buck IN+, MOSFET VIN+ |
-| 12V − | GND bus, buck IN−, MOSFET VIN− |
-| Buck OUT+ (5V) | 5V bus → ESP32 VIN, radar 5V |
-| Buck OUT− | GND bus |
+| 12V − | buck IN−, MOSFET VIN− |
+| Buck OUT+ (5V) | radar 5V → ESP32 VIN |
+| Buck OUT− | radar GND → ESP32 GND |
 | ESP32 GPIO16 (RX2) | radar TX |
 | ESP32 GPIO17 (TX2) | radar RX |
 | ESP32 GPIO23 (D23) | MOSFET PWM |
@@ -43,7 +43,7 @@ See [`wiring/one-board-layout.png`](wiring/one-board-layout.png) for the top vie
 
 12V only goes to the buck and the MOSFET, never to the ESP32. A diode fitted backwards shorts the 12V, so check the stripe before powering up.
 
-Power-up order: power the board with only the buck plugged in and measure 5V on the 5V bus. Only then plug in the ESP32, the MOSFET and the radar.
+Power-up order: power the board with only the buck fitted and measure 5V at the radar terminal (R16 to P16). Only then plug in the ESP32, the MOSFET and the radar.
 
 ## Home Assistant
 
