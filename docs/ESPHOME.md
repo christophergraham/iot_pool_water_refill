@@ -49,25 +49,39 @@ You'll then have these entities:
 
 | Entity | What it does |
 |---|---|
-| **Distance** | radar to water, in cm, unfiltered. It goes UP as the pool drops |
-| **Water Level** | the radar's own level reading. Ignore it at 45° |
+| **Distance** | radar to the far-wall waterline, in cm, unfiltered |
+| **Height Above Water** | radar height above the water, in cm, worked out from Distance and Far Wall Distance, averaged over 5 minutes. It goes UP as the pool drops. Auto Top-Up uses this |
+| **Water Level** | the radar's own level reading. Ignore it when the radar is angled |
 | **Fill Valve** | switch to open or close the valve by hand |
 | **Auto Top-Up** | switch to turn the automatic filling on or off |
-| **Start Fill Above** | the valve opens when Distance stays above this for 2 minutes |
-| **Stop Fill Below** | the valve closes when Distance drops below this |
+| **Start Fill Above** | the valve opens when Height Above Water stays above this for 2 minutes |
+| **Stop Fill Below** | the valve closes when Height Above Water drops below this |
 | **Max Fill Time** | safety cut-off, in minutes |
 | **Fill Lockout** | on if the safety cut-off fired |
 | **Reset Fill Lockout** | button that clears the lockout |
 | **Installation Height** | radar setting. Leave it alone |
-| **Radar Max Range** | radar setting, in metres (factory 10). Set it to **3** so the radar ignores echoes past the pool |
+| **Radar Max Range** | radar setting, in metres (factory 10). Set it just past the far wall (**6** for a 5 m pool) so it ignores the ~9 m false echo |
+| **Far Wall Distance** | flat distance from the radar to the far wall, in cm |
+| **Known Height Above Water** | your tape-measured radar height above the water, used by the Calibrate button |
+| **Calibrate Far Wall Distance** | button that works out Far Wall Distance from the current reading and Known Height Above Water |
 
-## 6. Set the fill levels
+## 6. Aim the radar and set the fill levels
 
-Because the radar looks at the water at 45°, the **Distance** changes by about 1.4 cm for every 1 cm the water level moves. Use the readings you actually see rather than tape measurements:
+Calm water is a mirror, so a radar angled at open water gets nothing back. Instead, aim at the **waterline of the far pool wall**. The water surface and the wall make a 90° corner, and a corner sends the beam straight back to the radar, like a cat's-eye reflector.
 
-1. With the pool at the level you want, note **Distance**. Say it reads 60.0.
-2. Set **Stop Fill Below** to that number (60.0).
-3. Set **Start Fill Above** about 3 cm higher (63.0). That's roughly a 2 cm drop in the water. **Start Fill Above must always be bigger than Stop Fill Below**, otherwise Auto Top-Up won't run.
+1. Seen from above, point the radar **square to the far wall**, not across it at a slant.
+2. Tilt it down so the beam hits the waterline on that wall, or just below it. Keep the lens on.
+3. Set **Radar Max Range** to just past the far wall (6 for a 5 m pool).
+4. Watch **Distance**. It should settle near the straight-line distance to the waterline (about 513 cm for a wall 5 m away with the radar 114 cm up). Nudge the aim until it's steady.
+5. Tape-measure the radar's height above the water and put it in **Known Height Above Water**. Press **Calibrate Far Wall Distance**. **Height Above Water** should now match your tape measurement.
+
+At 5 m, each 1 cm the pool drops only moves Distance by about 2 mm, which is why Height Above Water is averaged over 5 minutes. A closer wall gives a bigger change.
+
+Then set the fill levels, using **Height Above Water**:
+
+1. With the pool at the level you want, note **Height Above Water**. Say it reads 114.0.
+2. Set **Stop Fill Below** to that number (114.0).
+3. Set **Start Fill Above** about 2–3 cm higher (116.5). **Start Fill Above must always be bigger than Stop Fill Below**, otherwise Auto Top-Up won't run.
 4. Set **Max Fill Time** to a bit longer than a normal top-up takes. 60 minutes is the default.
 5. Turn on **Auto Top-Up**.
 

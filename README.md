@@ -10,7 +10,7 @@ It is added to Home Assistant through the ESPHome integration, so the level, the
 
 ## How it works
 
-- The radar is mounted above the pool, tilted at 45°, and reports the distance to the water every 2 seconds over Modbus-RTU.
+- The radar is mounted on the wall, aimed square-on at the waterline of the far pool wall (the water and wall form a corner reflector), and reports the distance every 2 seconds over Modbus-RTU. The ESP32 works out the height above the water from that distance.
 - Readings are shown raw, with no filtering, while the radar is being tuned.
 - When the distance stays above **Start Fill Above** for 2 minutes, the valve opens.
 - The valve closes when the distance drops below **Stop Fill Below**.
