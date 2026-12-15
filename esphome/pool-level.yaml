@@ -49,10 +49,11 @@ modbus_controller:
   - id: radar
     address: 0x01
     modbus_id: modbus_bus
-    update_interval: 10s
+    update_interval: 2s           # poll often so rare good echoes get caught
 
 sensor:
   # Register 0x0001 = lens-to-water distance in mm. Pool drops -> number goes UP.
+  # Raw reading: no range filter or median, so you see exactly what the radar reports.
   - platform: modbus_controller
     modbus_controller_id: radar
     id: distance
@@ -64,9 +65,6 @@ sensor:
     accuracy_decimals: 1
     filters:
       - multiply: 0.1             # mm -> cm
-      - median:                   # ignore single splashes
-          window_size: 5
-          send_every: 1
       - timeout: 60s              # no reading for 60 s -> unknown, valve closes
 
   # Register 0x0003 = water level in mm, worked out from Installation Height.
@@ -91,6 +89,21 @@ number:
     unit_of_measurement: "cm"
     min_value: 0
     max_value: 4000
+    step: 1
+
+  # Register 0x07D4 = radar max range in metres (factory 10). Setting it to 3
+  # stops the radar looking out past the pool for the ~9 m false echo.
+  - platform: modbus_controller
+    modbus_controller_id: radar
+    name: "Radar Max Range"
+    entity_category: config
+    icon: mdi:radar
+    register_type: holding
+    address: 0x07D4
+    value_type: U_WORD
+    unit_of_measurement: "m"
+    min_value: 1
+    max_value: 40
     step: 1
 
   # ---- Top-up settings, adjustable from Home Assistant ----

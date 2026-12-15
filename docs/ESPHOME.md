@@ -49,7 +49,7 @@ You'll then have these entities:
 
 | Entity | What it does |
 |---|---|
-| **Distance** | radar to water, in cm. It goes UP as the pool drops |
+| **Distance** | radar to water, in cm, unfiltered. It goes UP as the pool drops |
 | **Water Level** | the radar's own level reading. Ignore it at 45° |
 | **Fill Valve** | switch to open or close the valve by hand |
 | **Auto Top-Up** | switch to turn the automatic filling on or off |
@@ -59,6 +59,7 @@ You'll then have these entities:
 | **Fill Lockout** | on if the safety cut-off fired |
 | **Reset Fill Lockout** | button that clears the lockout |
 | **Installation Height** | radar setting. Leave it alone |
+| **Radar Max Range** | radar setting, in metres (factory 10). Set it to **3** so the radar ignores echoes past the pool |
 
 ## 6. Set the fill levels
 

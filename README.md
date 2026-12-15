@@ -10,8 +10,8 @@ It is added to Home Assistant through the ESPHome integration, so the level, the
 
 ## How it works
 
-- The radar is mounted above the pool, tilted at 45°, and reports the distance to the water every 10 seconds over Modbus-RTU.
-- Readings are median-filtered to ignore splashes and ripples.
+- The radar is mounted above the pool, tilted at 45°, and reports the distance to the water every 2 seconds over Modbus-RTU.
+- Readings are shown raw, with no filtering, while the radar is being tuned.
 - When the distance stays above **Start Fill Above** for 2 minutes, the valve opens.
 - The valve closes when the distance drops below **Stop Fill Below**.
 - Safety:
