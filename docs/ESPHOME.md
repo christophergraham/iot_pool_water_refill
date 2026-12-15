@@ -49,8 +49,7 @@ You'll then have these entities:
 
 | Entity | What it does |
 |---|---|
-| **Distance** | radar to water, in cm, filtered. It goes UP as the pool drops |
-| **Distance Raw** | the radar's unfiltered reading, for checking what it sees |
+| **Distance** | radar to water, in cm, unfiltered. It goes UP as the pool drops |
 | **Water Level** | the radar's own level reading. Ignore it at 45° |
 | **Fill Valve** | switch to open or close the valve by hand |
 | **Auto Top-Up** | switch to turn the automatic filling on or off |
@@ -61,11 +60,6 @@ You'll then have these entities:
 | **Reset Fill Lockout** | button that clears the lockout |
 | **Installation Height** | radar setting. Leave it alone |
 | **Radar Max Range** | radar setting, in metres (factory 10). Set it to **3** so the radar ignores echoes past the pool |
-| **Valid Distance Min / Max** | readings outside this band (default 50 to 300 cm) are thrown away before the median |
-
-### If Distance Raw keeps reading about 900 cm
-
-That's a stronger false echo from beyond the pool. Set **Radar Max Range** to 3. If good readings are still rare, the filter keeps the last good value for up to 15 minutes; after that **Distance** goes *unknown* and the valve closes.
 
 ## 6. Set the fill levels
 
