@@ -1,4 +1,6 @@
 # Pool auto top-up: DFRobot SEN0676 radar (UART2) + 12V valve via HW-517 MOSFET on GPIO23.
+# Radar aims square-on at the far pool wall's waterline: water + wall make a corner
+# reflector. Height above water = sqrt(Distance^2 - WallDistance^2).
 # Setup guide: docs/ESPHOME.md
 esphome:
   name: pool-level
@@ -78,6 +80,30 @@ sensor:
     value_type: U_WORD
     unit_of_measurement: "mm"
 
+  # Height of the radar above the water, worked out from the far-wall echo.
+  # Goes UP as the pool drops. This is what Auto Top-Up uses.
+  # Median of 15 readings (30 s) throws away odd echoes; then a 5-min average,
+  # because at 5 m each 1 cm of level only moves Distance by about 2 mm.
+  - platform: template
+    id: height_above_water
+    name: "Height Above Water"
+    icon: mdi:waves-arrow-up
+    unit_of_measurement: "cm"
+    accuracy_decimals: 1
+    update_interval: 2s
+    lambda: |-
+      const float r = id(distance).state;
+      const float d = id(wall_distance_cm).state;
+      if (isnan(r) || isnan(d) || r <= d) return NAN;
+      return sqrtf(r * r - d * d);
+    filters:
+      - median:
+          window_size: 15
+          send_every: 5
+      - sliding_window_moving_average:
+          window_size: 10
+          send_every: 1
+
 number:
   - platform: modbus_controller
     modbus_controller_id: radar
@@ -91,8 +117,8 @@ number:
     max_value: 4000
     step: 1
 
-  # Register 0x07D4 = radar max range in metres (factory 10). Setting it to 3
-  # stops the radar looking out past the pool for the ~9 m false echo.
+  # Register 0x07D4 = radar max range in metres (factory 10). For the far-wall
+  # shot set it to 6 (just past the wall) to ignore the ~9 m false echo.
   - platform: modbus_controller
     modbus_controller_id: radar
     name: "Radar Max Range"
@@ -106,6 +132,38 @@ number:
     max_value: 40
     step: 1
 
+  # Flat (horizontal) distance from the radar to the far wall it aims at.
+  # A 1 cm error here shifts the height by ~4 cm at 5 m, so use the
+  # Calibrate button below rather than a tape measure where possible.
+  - platform: template
+    id: wall_distance_cm
+    name: "Far Wall Distance"
+    entity_category: config
+    icon: mdi:arrow-expand-horizontal
+    unit_of_measurement: "cm"
+    optimistic: true
+    restore_value: true
+    initial_value: 500
+    min_value: 50
+    max_value: 2000
+    step: 0.1
+    mode: box
+
+  # Known radar height above the water, used only by the Calibrate button.
+  - platform: template
+    id: known_height_cm
+    name: "Known Height Above Water"
+    entity_category: config
+    icon: mdi:ruler
+    unit_of_measurement: "cm"
+    optimistic: true
+    restore_value: true
+    initial_value: 114
+    min_value: 10
+    max_value: 500
+    step: 0.1
+    mode: box
+
   # ---- Top-up settings, adjustable from Home Assistant ----
   - platform: template
     id: start_fill_cm
@@ -114,7 +172,7 @@ number:
     unit_of_measurement: "cm"
     optimistic: true
     restore_value: true
-    initial_value: 45
+    initial_value: 117
     min_value: 15
     max_value: 400
     step: 0.5
@@ -125,7 +183,7 @@ number:
     unit_of_measurement: "cm"
     optimistic: true
     restore_value: true
-    initial_value: 42.5
+    initial_value: 114
     min_value: 15
     max_value: 400
     step: 0.5
@@ -184,6 +242,27 @@ button:
     on_press:
       - lambda: 'id(lockout) = false;'
 
+  # Measure the real height above water with a tape, put it in
+  # "Known Height Above Water", then press this. It works out Far Wall
+  # Distance from the current Distance reading.
+  - platform: template
+    name: "Calibrate Far Wall Distance"
+    entity_category: config
+    icon: mdi:target
+    on_press:
+      - lambda: |-
+          const float r = id(distance).state;
+          const float h = id(known_height_cm).state;
+          if (isnan(r) || r <= h) {
+            ESP_LOGW("pool", "Calibrate: no valid Distance reading");
+            return;
+          }
+          const float d = sqrtf(r * r - h * h);
+          auto call = id(wall_distance_cm).make_call();
+          call.set_value(d);
+          call.perform();
+          ESP_LOGI("pool", "Far Wall Distance set to %.1f cm", d);
+
 script:
   - id: fill_timeout
     mode: restart
@@ -203,7 +282,7 @@ interval:
   - interval: 10s
     then:
       - lambda: |-
-          const float d = id(distance).state;
+          const float d = id(height_above_water).state;
           const bool open = id(fill_valve).state;
 
           // Never leave the valve open with no valid reading
